@@ -27,7 +27,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tripy.ui.bucketlist.BucketListScreen
 import com.example.tripy.ui.country.CountryDetailScreen
-import com.example.tripy.ui.explorer.ExplorerScreen
+import com.example.tripy.ui.explorer.ExplorerRoute
 import com.example.tripy.ui.journal.TripJournalScreen
 import com.example.tripy.ui.login.LoginRoute
 import com.example.tripy.ui.profile.ProfileRoute
@@ -104,7 +104,7 @@ fun TripyNavHost(
                 )
             }
             composable(Destinations.EXPLORER) {
-                ExplorerScreen(
+                ExplorerRoute(
                     onOpenCountry = { code -> navController.navigate(Destinations.countryDetail(code)) },
                     onOpenProfile = openProfile,
                 )
