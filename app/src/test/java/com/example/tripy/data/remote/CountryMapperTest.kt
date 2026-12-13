@@ -22,7 +22,7 @@ class CountryMapperTest {
         codes = CodesDto(alpha3 = "JPN"),
         capitals = listOf(CapitalDto("Tokyo")),
         region = "Asia",
-        languages = listOf(LanguageDto(iso6391 = "ja", name = "Japanese")),
+        languages = listOf(LanguageDto(bcp47 = "ja", iso6391 = "ja", name = "Japanese")),
         currencies = listOf(CurrencyDto(code = "JPY", name = "Japanese yen")),
         flag = FlagDto(urlPng = "https://flags/jp.png"),
         classification = ClassificationDto(sovereign = true),
@@ -45,6 +45,12 @@ class CountryMapperTest {
     fun `nom anglais utilisé si pas de traduction française`() {
         val dto = japan.copy(names = NamesDto(common = "Japan", translations = null))
         assertEquals("Japan", dto.toEntityOrNull(0)!!.name)
+    }
+
+    @Test
+    fun `langue sans code ISO 639-1 traduite grâce au code BCP 47`() {
+        val dto = japan.copy(languages = listOf(LanguageDto(bcp47 = "gsw", iso6391 = null, name = "Swiss German")))
+        assertEquals(listOf("Suisse allemand"), dto.toEntityOrNull(0)!!.languages)
     }
 
     @Test

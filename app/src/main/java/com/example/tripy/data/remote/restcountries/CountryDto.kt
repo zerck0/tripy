@@ -40,6 +40,8 @@ data class CodesDto(@SerializedName("alpha_3") val alpha3: String?)
 data class CapitalDto(val name: String?)
 
 data class LanguageDto(
+    /** Code BCP 47 (« ja », « gsw »…), présent même quand il n'y a pas de code ISO 639-1. */
+    val bcp47: String?,
     @SerializedName("iso639_1") val iso6391: String?,
     val name: String?,
 )

@@ -38,8 +38,9 @@ fun String?.toContinent(): Continent? = when (this) {
 
 /** « ja » -> « Japonais ». L'API donne les noms en anglais, Java les connaît en français. */
 private fun LanguageDto.frenchName(): String? {
-    val french = iso6391?.let { Locale.forLanguageTag(it).getDisplayLanguage(FRENCH) }
-        ?.takeIf { it.isNotBlank() && !it.equals(iso6391, ignoreCase = true) }
+    val tag = bcp47?.takeIf { it.isNotBlank() } ?: iso6391
+    val french = tag?.let { Locale.forLanguageTag(it).getDisplayLanguage(FRENCH) }
+        ?.takeIf { it.isNotBlank() && !it.equals(tag, ignoreCase = true) }
     return (french ?: name)?.replaceFirstChar { it.titlecase(FRENCH) }
 }
 
