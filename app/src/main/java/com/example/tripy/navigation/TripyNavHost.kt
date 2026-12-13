@@ -1,5 +1,8 @@
 package com.example.tripy.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -10,9 +13,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -20,17 +23,33 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tripy.ui.bucketlist.BucketListScreen
 import com.example.tripy.ui.country.CountryDetailScreen
 import com.example.tripy.ui.explorer.ExplorerScreen
 import com.example.tripy.ui.journal.TripJournalScreen
-import com.example.tripy.ui.login.LoginScreen
-import com.example.tripy.ui.profile.ProfileScreen
+import com.example.tripy.ui.login.LoginRoute
+import com.example.tripy.ui.profile.ProfileRoute
 import com.example.tripy.ui.stats.StatsScreen
 import com.example.tripy.ui.trips.TripsScreen
 
 @Composable
-fun TripyNavHost(navController: NavHostController = rememberNavController()) {
+fun TripyNavHost(
+    navController: NavHostController = rememberNavController(),
+    sessionViewModel: SessionViewModel = hiltViewModel(),
+) {
+    val sessionState by sessionViewModel.sessionState.collectAsStateWithLifecycle()
+    if (sessionState == SessionState.LOADING) {
+        // Le temps de lire la session (quelques ms) : fond seul, pas d'écran de connexion qui clignote.
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        return
+    }
+    // Choisi une seule fois : la session qui change ensuite (connexion, déconnexion) passe par la navigation.
+    val startDestination = rememberSaveable {
+        if (sessionState == SessionState.LOGGED_IN) Destinations.EXPLORER else Destinations.LOGIN
+    }
+
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     // La barre du bas n'apparaît que sur les 4 onglets (pas sur connexion, détails, profil).
@@ -38,7 +57,8 @@ fun TripyNavHost(navController: NavHostController = rememberNavController()) {
 
     val selectTab: (TopLevelTab) -> Unit = { tab ->
         navController.navigate(tab.route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            // Explorer est toujours la racine une fois connecté.
+            popUpTo(Destinations.EXPLORER) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
@@ -70,11 +90,11 @@ fun TripyNavHost(navController: NavHostController = rememberNavController()) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Destinations.LOGIN,
+            startDestination = startDestination,
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(Destinations.LOGIN) {
-                LoginScreen(
+                LoginRoute(
                     onLoggedIn = {
                         navController.navigate(Destinations.EXPLORER) {
                             popUpTo(Destinations.LOGIN) { inclusive = true }
@@ -120,7 +140,7 @@ fun TripyNavHost(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(Destinations.PROFILE) {
-                ProfileScreen(
+                ProfileRoute(
                     onBack = goBack,
                     onLoggedOut = {
                         navController.navigate(Destinations.LOGIN) {
