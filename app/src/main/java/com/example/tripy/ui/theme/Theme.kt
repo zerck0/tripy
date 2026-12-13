@@ -1,58 +1,105 @@
 package com.example.tripy.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+// Correspondance tokens des maquettes -> rôles Material 3 :
+// bg -> background, surface -> surface / surfaceContainer (barre du bas),
+// surface2 -> surfaceVariant / surfaceContainerHigh, ink -> onSurface, sub -> onSurfaceVariant,
+// line -> outline, accent -> primary, accentSoft -> primaryContainer / secondaryContainer (indicateur
+// de la barre du bas), wish -> tertiary.
+private val LightColors = lightColorScheme(
+    primary = AccentLight,
+    onPrimary = OnAccentLight,
+    primaryContainer = AccentSoftLight,
+    onPrimaryContainer = InkLight,
+    secondary = AccentLight,
+    onSecondary = OnAccentLight,
+    secondaryContainer = AccentSoftLight,
+    onSecondaryContainer = InkLight,
+    tertiary = WishLight,
+    onTertiary = OnAccentLight,
+    background = BgLight,
+    onBackground = InkLight,
+    surface = SurfaceLight,
+    onSurface = InkLight,
+    surfaceVariant = Surface2Light,
+    onSurfaceVariant = SubLight,
+    surfaceContainerLowest = SurfaceLight,
+    surfaceContainerLow = SurfaceLight,
+    surfaceContainer = SurfaceLight,
+    surfaceContainerHigh = Surface2Light,
+    surfaceContainerHighest = Surface2Light,
+    outline = LineLight,
+    outlineVariant = LineLight,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val DarkColors = darkColorScheme(
+    primary = AccentDark,
+    onPrimary = OnAccentDark,
+    primaryContainer = AccentSoftDark,
+    onPrimaryContainer = InkDark,
+    secondary = AccentDark,
+    onSecondary = OnAccentDark,
+    secondaryContainer = AccentSoftDark,
+    onSecondaryContainer = InkDark,
+    tertiary = WishDark,
+    onTertiary = BgDark,
+    background = BgDark,
+    onBackground = InkDark,
+    surface = SurfaceDark,
+    onSurface = InkDark,
+    surfaceVariant = Surface2Dark,
+    onSurfaceVariant = SubDark,
+    surfaceContainerLowest = SurfaceDark,
+    surfaceContainerLow = SurfaceDark,
+    surfaceContainer = SurfaceDark,
+    surfaceContainerHigh = Surface2Dark,
+    surfaceContainerHighest = Surface2Dark,
+    outline = LineDark,
+    outlineVariant = LineDark,
 )
 
+/** Couleurs propres à l'app, sans équivalent Material 3. */
+@Immutable
+data class TripyColors(
+    /** Ambre : favoris, priorité haute, épingle restaurant. */
+    val wish: Color,
+    /** Bleu : épingle activité. */
+    val act: Color,
+)
+
+private val LightTripyColors = TripyColors(wish = WishLight, act = ActLight)
+private val DarkTripyColors = TripyColors(wish = WishDark, act = ActDark)
+
+private val LocalTripyColors = staticCompositionLocalOf { LightTripyColors }
+
+/** Accès : `MaterialTheme.tripyColors.wish`. */
+val MaterialTheme.tripyColors: TripyColors
+    @Composable @ReadOnlyComposable get() = LocalTripyColors.current
+
+/** Thème de l'app : clair ou sombre selon le réglage du téléphone (pas de couleurs dynamiques). */
 @Composable
 fun TripyTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    CompositionLocalProvider(
+        LocalTripyColors provides if (darkTheme) DarkTripyColors else LightTripyColors,
+    ) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColors else LightColors,
+            typography = Typography,
+            shapes = Shapes,
+            content = content,
+        )
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
 }
