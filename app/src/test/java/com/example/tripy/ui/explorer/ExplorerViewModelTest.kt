@@ -13,6 +13,7 @@ import com.example.tripy.domain.usecase.LoadCountrySummaryUseCase
 import com.example.tripy.domain.usecase.ObserveCountryItemsUseCase
 import com.example.tripy.domain.usecase.RefreshCountriesUseCase
 import com.example.tripy.util.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -32,6 +33,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ExplorerViewModelTest {
 
     @get:Rule val mainDispatcherRule = MainDispatcherRule()
