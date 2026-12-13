@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.example.tripy.data.local.AppDatabase
+import com.example.tripy.data.local.country.CountryDao
+import com.example.tripy.data.local.status.CountryStatusDao
 import com.example.tripy.data.local.user.UserDao
 import dagger.Module
 import dagger.Provides
@@ -29,6 +31,12 @@ object DataModule {
 
     @Provides
     fun provideUserDao(database: AppDatabase): UserDao = database.userDao()
+
+    @Provides
+    fun provideCountryDao(database: AppDatabase): CountryDao = database.countryDao()
+
+    @Provides
+    fun provideCountryStatusDao(database: AppDatabase): CountryStatusDao = database.countryStatusDao()
 
     @Provides
     @Singleton
