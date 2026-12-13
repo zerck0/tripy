@@ -2,6 +2,7 @@ package com.example.tripy.di
 
 import com.example.tripy.BuildConfig
 import com.example.tripy.data.remote.ApiKeyInterceptor
+import com.example.tripy.data.remote.TRIPY_USER_AGENT
 import com.example.tripy.data.remote.UserAgentInterceptor
 import com.example.tripy.data.remote.restcountries.RestCountriesApi
 import com.example.tripy.data.remote.wikipedia.WikipediaApi
@@ -24,7 +25,7 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder()
-        .addInterceptor(UserAgentInterceptor("Tripy/1.0 (projet étudiant Android)"))
+        .addInterceptor(UserAgentInterceptor(TRIPY_USER_AGENT))
         .addInterceptor(
             ApiKeyInterceptor(
                 host = RestCountriesApi.BASE_URL.toHttpUrl().host,

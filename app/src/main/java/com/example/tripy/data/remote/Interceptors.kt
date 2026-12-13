@@ -12,6 +12,9 @@ class ApiKeyInterceptor(private val host: String, private val apiKey: String) : 
     }
 }
 
+/** Identifiant de l'app envoyé aux API. ASCII uniquement : un caractère accentué fait planter OkHttp. */
+const val TRIPY_USER_AGENT = "Tripy/1.0 (Android student project)"
+
 /** Wikimedia demande d'identifier l'application dans le User-Agent. */
 class UserAgentInterceptor(private val userAgent: String) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response =
