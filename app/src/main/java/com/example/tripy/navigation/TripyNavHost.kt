@@ -25,7 +25,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.tripy.ui.bucketlist.BucketListScreen
+import com.example.tripy.ui.bucketlist.BucketListRoute
 import com.example.tripy.ui.country.CountryDetailRoute
 import com.example.tripy.ui.explorer.ExplorerRoute
 import com.example.tripy.ui.journal.TripJournalScreen
@@ -110,7 +110,10 @@ fun TripyNavHost(
                 )
             }
             composable(Destinations.BUCKET_LIST) {
-                BucketListScreen(onOpenProfile = openProfile)
+                BucketListRoute(
+                    onOpenCountry = { code -> navController.navigate(Destinations.countryDetail(code)) },
+                    onOpenProfile = openProfile,
+                )
             }
             composable(Destinations.TRIPS) {
                 TripsScreen(
