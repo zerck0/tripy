@@ -1,6 +1,7 @@
 package com.example.tripy.ui.country
 
 import android.content.res.Configuration
+import android.net.Uri
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +31,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -81,7 +88,7 @@ fun CountryDetailScreen(
             Header(item.country)
             StatusButtons(item.mark?.status, onToggle)
             InfoTable(item.country)
-            Summary(item.country.summary, uiState.summaryLoading, uiState.summaryError, onRetrySummary)
+            Summary(item.country.summary, item.country.name, uiState.summaryLoading, uiState.summaryError, onRetrySummary)
         }
     }
 }
@@ -145,13 +152,13 @@ private fun InfoTable(country: Country) {
 }
 
 @Composable
-private fun Summary(summary: String?, loading: Boolean, error: DataError?, onRetry: () -> Unit) {
+private fun Summary(summary: String?, countryName: String, loading: Boolean, error: DataError?, onRetry: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Résumé", style = MaterialTheme.typography.titleLarge)
         when {
             summary != null -> {
                 Text(summary, style = MaterialTheme.typography.bodyLarge)
-                Text("Source : Wikipedia", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                WikipediaAttribution(countryName)
             }
             loading -> CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
             else -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -165,6 +172,27 @@ private fun Summary(summary: String?, loading: Boolean, error: DataError?, onRet
             }
         }
     }
+}
+
+/**
+ * Mention exigée par la licence CC BY-SA de Wikipedia : lien vers l'article et nom de la licence.
+ * Limite : pour un pays dont le résumé vient de « Nom (pays) », le lien mène à la page d'homonymie.
+ */
+@Composable
+private fun WikipediaAttribution(countryName: String) {
+    val linkStyle = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
+    val articleUrl = "https://fr.wikipedia.org/wiki/" + Uri.encode(countryName.replace(' ', '_'))
+    Text(
+        buildAnnotatedString {
+            append("Source : ")
+            withLink(LinkAnnotation.Url(articleUrl, linkStyle)) { append("article Wikipedia") }
+            append(", texte sous licence ")
+            withLink(LinkAnnotation.Url("https://creativecommons.org/licenses/by-sa/4.0/deed.fr", linkStyle)) { append("CC BY-SA 4.0") }
+            append(".")
+        },
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Preview(name = "Clair", showBackground = true, backgroundColor = 0xFFF6F3EC, heightDp = 800)
