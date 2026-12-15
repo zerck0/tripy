@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,7 +60,22 @@ fun TripsRoute(
         onErrorShown = viewModel::onErrorShown,
         onOpenTrip = onOpenTrip,
         onOpenProfile = onOpenProfile,
+        onAddTrip = viewModel::onAddTrip,
     )
+    uiState.form?.let { form ->
+        NewTripSheet(
+            form = form,
+            countryResults = uiState.countryResults,
+            onTitleChange = viewModel::onTitleChange,
+            onQueryChange = viewModel::onQueryChange,
+            onCountrySelect = viewModel::onCountrySelect,
+            onCountryClear = viewModel::onCountryClear,
+            onStartDateChange = viewModel::onStartDateChange,
+            onEndDateChange = viewModel::onEndDateChange,
+            onSubmit = viewModel::onSubmit,
+            onDismiss = viewModel::onDismissForm,
+        )
+    }
 }
 
 @Composable
@@ -68,6 +85,7 @@ fun TripsScreen(
     onErrorShown: () -> Unit,
     onOpenTrip: (Long) -> Unit,
     onOpenProfile: () -> Unit,
+    onAddTrip: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(uiState.error) {
@@ -82,6 +100,15 @@ fun TripsScreen(
             if (!uiState.loading) {
                 TripList(uiState, onToggleFavorite, onOpenTrip)
             }
+        }
+        FloatingActionButton(
+            onClick = onAddTrip,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Nouveau voyage")
         }
         SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
     }
@@ -178,6 +205,6 @@ private val previewTrips = listOf(
 @Composable
 private fun TripsPreview() {
     TripyTheme {
-        TripsScreen(TripsUiState(trips = previewTrips, loading = false), {}, {}, {}, {})
+        TripsScreen(TripsUiState(trips = previewTrips, loading = false), {}, {}, {}, {}, {})
     }
 }
