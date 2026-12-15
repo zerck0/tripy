@@ -32,7 +32,7 @@ import com.example.tripy.ui.journal.TripJournalScreen
 import com.example.tripy.ui.login.LoginRoute
 import com.example.tripy.ui.profile.ProfileRoute
 import com.example.tripy.ui.stats.StatsScreen
-import com.example.tripy.ui.trips.TripsScreen
+import com.example.tripy.ui.trips.TripsRoute
 
 @Composable
 fun TripyNavHost(
@@ -116,7 +116,7 @@ fun TripyNavHost(
                 )
             }
             composable(Destinations.TRIPS) {
-                TripsScreen(
+                TripsRoute(
                     onOpenTrip = { id -> navController.navigate(Destinations.tripJournal(id)) },
                     onOpenProfile = openProfile,
                 )
