@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
+    jacoco
 }
 
 android {
@@ -35,6 +36,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Enregistre la couverture pendant les tests unitaires (lue par la tâche jacocoTestReport plus bas).
+            enableUnitTestCoverage = true
+        }
         release {
             optimization {
                 enable = true
@@ -56,6 +61,35 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+// Rapport de couverture : ./gradlew jacocoTestReport → app/build/reports/jacoco/jacocoTestReport/html/index.html
+// On mesure la logique (ViewModels, use cases, repositories, mappers). Sont exclus le code généré
+// par Hilt et Room, et l'UI Compose (écrans, composants, thème, navigation), non testable en test unitaire.
+tasks.register<JacocoReport>("jacocoTestReport") {
+    dependsOn("testDebugUnitTest")
+    reports {
+        html.required = true
+        xml.required = true
+    }
+    val excluded = listOf(
+        // Généré
+        "**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*",
+        "**/Hilt_*", "**/*_Factory*", "**/*_MembersInjector*", "**/*_HiltModules*",
+        "**/*_GeneratedInjector*", "**/*_HiltComponents*", "**/*_ComponentTreeDeps*",
+        "**/Dagger*", "hilt_aggregated_deps/**", "dagger/**", "**/*_Impl*",
+        // UI Compose et configuration
+        "**/*Screen*", "**/ComposableSingletons*", "**/MainActivity*", "**/TripyApp*",
+        "com/example/tripy/ui/components/**", "com/example/tripy/ui/theme/**",
+        "com/example/tripy/navigation/TripyNavHost*", "com/example/tripy/di/**",
+    )
+    val buildDir = layout.buildDirectory
+    classDirectories.setFrom(
+        fileTree(buildDir.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")) { exclude(excluded) },
+        fileTree(buildDir.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes")) { exclude(excluded) },
+    )
+    sourceDirectories.setFrom("src/main/java")
+    executionData.setFrom(buildDir.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"))
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -64,6 +98,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.compose.material.icons.extended)
 

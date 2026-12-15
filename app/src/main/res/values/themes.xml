@@ -2,4 +2,12 @@
 <resources>
 
     <style name="Theme.Tripy" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Écran de démarrage (core-splashscreen) : icône de l'app sur le fond des maquettes, puis Theme.Tripy. -->
+    <style name="Theme.Tripy.Starting" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/accent</item>
+        <item name="postSplashScreenTheme">@style/Theme.Tripy</item>
+    </style>
 </resources>
