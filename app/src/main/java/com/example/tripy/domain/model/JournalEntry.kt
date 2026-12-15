@@ -13,3 +13,8 @@ enum class JournalError {
     TEXT_EMPTY,
     NO_SESSION,
 }
+
+sealed interface JournalResult {
+    data class Success(val entryId: Long) : JournalResult
+    data class Failure(val error: JournalError) : JournalResult
+}

@@ -4,6 +4,7 @@ import com.example.tripy.domain.model.TripError
 import com.example.tripy.domain.model.TripItem
 import com.example.tripy.domain.model.TripResult
 import com.example.tripy.domain.repository.CountryRepository
+import com.example.tripy.domain.repository.JournalRepository
 import com.example.tripy.domain.repository.TripRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -18,11 +19,12 @@ object TripRules {
 class ObserveTripsUseCase @Inject constructor(
     private val trips: TripRepository,
     private val countries: CountryRepository,
+    private val journal: JournalRepository,
 ) {
     operator fun invoke(): Flow<List<TripItem>> =
-        combine(trips.observeTrips(), countries.observeCountries()) { tripList, countryList ->
+        combine(trips.observeTrips(), countries.observeCountries(), journal.observeEntryCounts()) { tripList, countryList, counts ->
             val byCode = countryList.associateBy { it.code }
-            tripList.map { TripItem(it, byCode[it.countryCode]) }
+            tripList.map { TripItem(it, byCode[it.countryCode], counts[it.id] ?: 0) }
         }
 }
 
