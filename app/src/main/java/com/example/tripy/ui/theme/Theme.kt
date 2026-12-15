@@ -40,6 +40,9 @@ private val LightColors = lightColorScheme(
     surfaceContainerHighest = Surface2Light,
     outline = LineLight,
     outlineVariant = LineLight,
+    inverseSurface = InkLight,
+    inverseOnSurface = BgLight,
+    inversePrimary = AccentDark,
 )
 
 private val DarkColors = darkColorScheme(
@@ -66,6 +69,9 @@ private val DarkColors = darkColorScheme(
     surfaceContainerHighest = Surface2Dark,
     outline = LineDark,
     outlineVariant = LineDark,
+    inverseSurface = InkDark,
+    inverseOnSurface = BgDark,
+    inversePrimary = AccentLight,
 )
 
 /** Couleurs propres à l'app, sans équivalent Material 3. */

@@ -75,7 +75,7 @@ fun TripyNavHost(
                             selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true,
                             onClick = { selectTab(tab) },
                             icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(tab.label) },
+                            label = { Text(tab.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
                             // Maquette : onglet actif en couleur de texte, pastille accentSoft.
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.onSurface,
