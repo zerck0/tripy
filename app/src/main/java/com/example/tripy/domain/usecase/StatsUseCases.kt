@@ -5,6 +5,10 @@ import com.example.tripy.domain.model.ContinentStat
 import com.example.tripy.domain.model.CountryItem
 import com.example.tripy.domain.model.CountryStatus
 import com.example.tripy.domain.model.Stats
+import com.example.tripy.domain.repository.TripRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import javax.inject.Inject
 
 object StatsCalculator {
     fun compute(items: List<CountryItem>, tripCount: Int): Stats {
@@ -23,4 +27,12 @@ object StatsCalculator {
             },
         )
     }
+}
+
+class ObserveStatsUseCase @Inject constructor(
+    private val countryItems: ObserveCountryItemsUseCase,
+    private val trips: TripRepository,
+) {
+    operator fun invoke(): Flow<Stats> =
+        combine(countryItems(), trips.observeTrips()) { items, tripList -> StatsCalculator.compute(items, tripList.size) }
 }
