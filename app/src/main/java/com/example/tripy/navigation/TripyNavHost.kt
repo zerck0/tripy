@@ -28,7 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.tripy.ui.bucketlist.BucketListRoute
 import com.example.tripy.ui.country.CountryDetailRoute
 import com.example.tripy.ui.explorer.ExplorerRoute
-import com.example.tripy.ui.journal.TripJournalScreen
+import com.example.tripy.ui.journal.TripJournalRoute
 import com.example.tripy.ui.login.LoginRoute
 import com.example.tripy.ui.profile.ProfileRoute
 import com.example.tripy.ui.stats.StatsScreen
@@ -133,11 +133,8 @@ fun TripyNavHost(
             composable(
                 route = Destinations.TRIP_JOURNAL,
                 arguments = listOf(navArgument(Destinations.ARG_TRIP_ID) { type = NavType.LongType }),
-            ) { entry ->
-                TripJournalScreen(
-                    tripId = entry.arguments?.getLong(Destinations.ARG_TRIP_ID) ?: 0L,
-                    onBack = goBack,
-                )
+            ) {
+                TripJournalRoute(onBack = goBack)
             }
             composable(Destinations.PROFILE) {
                 ProfileRoute(

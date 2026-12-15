@@ -56,7 +56,7 @@ import java.util.Locale
 
 private enum class DateField { START, END }
 
-private val dateFormat = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH)
+internal val dateFormat = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -197,7 +197,7 @@ private fun CountryPicker(
 }
 
 @Composable
-private fun DateButton(label: String, value: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DateButton(label: String, value: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     OutlinedButton(onClick = onClick, shape = RoundedCornerShape(14.dp), modifier = modifier.heightIn(min = 56.dp)) {
         Column(Modifier.fillMaxWidth()) {
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -208,7 +208,7 @@ private fun DateButton(label: String, value: String, onClick: () -> Unit, modifi
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TripDatePicker(initial: LocalDate, canClear: Boolean, onConfirm: (LocalDate?) -> Unit, onDismiss: () -> Unit) {
+internal fun TripDatePicker(initial: LocalDate, canClear: Boolean, onConfirm: (LocalDate?) -> Unit, onDismiss: () -> Unit) {
     val state = rememberDatePickerState(initialSelectedDateMillis = initial.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
     DatePickerDialog(
         onDismissRequest = onDismiss,
