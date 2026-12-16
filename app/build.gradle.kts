@@ -77,7 +77,7 @@ tasks.register<JacocoReport>("jacocoTestReport") {
         "**/*_GeneratedInjector*", "**/*_HiltComponents*", "**/*_ComponentTreeDeps*",
         "**/Dagger*", "hilt_aggregated_deps/**", "dagger/**", "**/*_Impl*",
         // UI Compose et configuration
-        "**/*Screen*", "**/ComposableSingletons*", "**/MainActivity*", "**/TripyApp*",
+        "**/*Screen*", "**/*Sheet*", "**/ComposableSingletons*", "**/MainActivity*", "**/TripyApp*",
         "com/example/tripy/ui/components/**", "com/example/tripy/ui/theme/**",
         "com/example/tripy/navigation/TripyNavHost*", "com/example/tripy/di/**",
     )
