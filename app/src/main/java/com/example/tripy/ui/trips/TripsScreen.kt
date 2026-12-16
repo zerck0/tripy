@@ -135,6 +135,12 @@ private fun TripList(uiState: TripsUiState, onToggleFavorite: (Long) -> Unit, on
     }
 }
 
+fun entryCountText(count: Int): String = when (count) {
+    0 -> "Aucune entrée"
+    1 -> "1 entrée"
+    else -> "$count entrées"
+}
+
 private fun showcaseText(count: Int, max: Int): String =
     "$count ${if (count > 1) "voyages" else "voyage"} en vitrine sur $max possibles"
 
@@ -169,6 +175,11 @@ private fun TripCard(item: TripItem, onToggleFavorite: () -> Unit, onClick: () -
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                entryCountText(item.entryCount),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
         IconButton(onClick = onToggleFavorite) {

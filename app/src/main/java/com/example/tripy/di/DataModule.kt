@@ -8,6 +8,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.example.tripy.data.local.AppDatabase
 import com.example.tripy.data.local.country.CountryDao
+import com.example.tripy.data.local.journal.JournalEntryDao
 import com.example.tripy.data.local.status.CountryStatusDao
 import com.example.tripy.data.local.trip.TripDao
 import com.example.tripy.data.local.user.UserDao
@@ -41,6 +42,9 @@ object DataModule {
 
     @Provides
     fun provideTripDao(database: AppDatabase): TripDao = database.tripDao()
+
+    @Provides
+    fun provideJournalEntryDao(database: AppDatabase): JournalEntryDao = database.journalEntryDao()
 
     @Provides
     @Singleton
