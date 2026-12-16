@@ -35,6 +35,18 @@ class RegisterUseCase @Inject constructor(private val repository: AuthRepository
     }
 }
 
+class RenameUseCase @Inject constructor(private val repository: AuthRepository) {
+    suspend operator fun invoke(username: String): AuthResult {
+        val cleanUsername = username.trim()
+        return when {
+            cleanUsername.isEmpty() -> AuthResult.Failure(AuthError.EMPTY_FIELDS)
+            cleanUsername.length !in CredentialsRules.USERNAME_MIN_LENGTH..CredentialsRules.USERNAME_MAX_LENGTH ->
+                AuthResult.Failure(AuthError.USERNAME_INVALID)
+            else -> repository.rename(cleanUsername)
+        }
+    }
+}
+
 class LogoutUseCase @Inject constructor(private val repository: AuthRepository) {
     suspend operator fun invoke() = repository.logout()
 }

@@ -97,4 +97,30 @@ class AuthRepositoryImplTest {
         whenever(userDao.observeById(7L)).thenReturn(flowOf(stored))
         assertEquals(User(7, "voyageur"), repository().currentUser.first())
     }
+
+    @Test
+    fun `renommage refusé si le pseudo appartient à un autre compte`() = runTest {
+        whenever(sessionStore.userId).thenReturn(flowOf(8L))
+        whenever(userDao.findByUsername("voyageur")).thenReturn(stored)
+
+        assertEquals(AuthResult.Failure(AuthError.USERNAME_TAKEN), repository().rename("voyageur"))
+        verifyBlocking(userDao, never()) { updateUsername(any(), any()) }
+    }
+
+    @Test
+    fun `renommage du compte connecté`() = runTest {
+        whenever(sessionStore.userId).thenReturn(flowOf(7L))
+        whenever(userDao.findByUsername("Voyageur")).thenReturn(stored)
+
+        assertEquals(AuthResult.Success(User(7, "Voyageur")), repository().rename("Voyageur"))
+        verify(userDao).updateUsername(7, "Voyageur")
+    }
+
+    @Test
+    fun `renommage impossible sans session`() = runTest {
+        whenever(sessionStore.userId).thenReturn(flowOf(null))
+
+        assertEquals(AuthResult.Failure(AuthError.INVALID_CREDENTIALS), repository().rename("globe"))
+        verifyBlocking(userDao, never()) { updateUsername(any(), any()) }
+    }
 }

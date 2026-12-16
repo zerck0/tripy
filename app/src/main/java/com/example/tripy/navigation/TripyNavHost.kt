@@ -31,7 +31,7 @@ import com.example.tripy.ui.explorer.ExplorerRoute
 import com.example.tripy.ui.journal.TripJournalRoute
 import com.example.tripy.ui.login.LoginRoute
 import com.example.tripy.ui.profile.ProfileRoute
-import com.example.tripy.ui.stats.StatsScreen
+import com.example.tripy.ui.stats.StatsRoute
 import com.example.tripy.ui.trips.TripsRoute
 
 @Composable
@@ -122,7 +122,7 @@ fun TripyNavHost(
                 )
             }
             composable(Destinations.STATS) {
-                StatsScreen(onOpenProfile = openProfile)
+                StatsRoute(onOpenProfile = openProfile)
             }
             composable(
                 route = Destinations.COUNTRY_DETAIL,
