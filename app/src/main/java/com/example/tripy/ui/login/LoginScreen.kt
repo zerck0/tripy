@@ -179,7 +179,7 @@ private fun LabeledField(
     }
 }
 
-private fun AuthError.message(): String = when (this) {
+fun AuthError.message(): String = when (this) {
     AuthError.EMPTY_FIELDS -> "Renseigne ton pseudo et ton mot de passe."
     AuthError.USERNAME_INVALID ->
         "Le pseudo doit faire entre ${CredentialsRules.USERNAME_MIN_LENGTH} et ${CredentialsRules.USERNAME_MAX_LENGTH} caractères."

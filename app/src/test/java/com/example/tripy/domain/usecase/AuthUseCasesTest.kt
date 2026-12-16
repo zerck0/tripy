@@ -52,4 +52,18 @@ class AuthUseCasesTest {
         assertEquals(AuthResult.Success(user), register(" voyageur ", "123456"))
         verify(repository).register("voyageur", "123456")
     }
+
+    @Test
+    fun `renommage refuse un pseudo vide ou trop court`() = runTest {
+        val renameUseCase = RenameUseCase(repository)
+        assertEquals(AuthResult.Failure(AuthError.EMPTY_FIELDS), renameUseCase("  "))
+        assertEquals(AuthResult.Failure(AuthError.USERNAME_INVALID), renameUseCase("ab"))
+        verifyBlocking(repository, never()) { rename(any()) }
+    }
+
+    @Test
+    fun `renommage avec pseudo nettoyé`() = runTest {
+        whenever(repository.rename("globe")).thenReturn(AuthResult.Success(User(7, "globe")))
+        assertEquals(AuthResult.Success(User(7, "globe")), RenameUseCase(repository)(" globe "))
+    }
 }
