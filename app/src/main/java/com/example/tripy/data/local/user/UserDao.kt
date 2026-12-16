@@ -17,4 +17,7 @@ interface UserDao {
 
     @Query("SELECT * FROM user WHERE id = :id")
     fun observeById(id: Long): Flow<UserEntity?>
+
+    @Query("UPDATE user SET username = :username WHERE id = :id")
+    suspend fun updateUsername(id: Long, username: String)
 }

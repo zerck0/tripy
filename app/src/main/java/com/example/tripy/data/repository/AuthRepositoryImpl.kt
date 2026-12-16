@@ -11,6 +11,7 @@ import com.example.tripy.domain.model.User
 import com.example.tripy.domain.repository.AuthRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -52,4 +53,12 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun logout() = sessionStore.clear()
+
+    override suspend fun rename(username: String): AuthResult {
+        val id = sessionStore.userId.first() ?: return AuthResult.Failure(AuthError.INVALID_CREDENTIALS)
+        val existing = userDao.findByUsername(username)
+        if (existing != null && existing.id != id) return AuthResult.Failure(AuthError.USERNAME_TAKEN)
+        userDao.updateUsername(id, username)
+        return AuthResult.Success(User(id, username))
+    }
 }

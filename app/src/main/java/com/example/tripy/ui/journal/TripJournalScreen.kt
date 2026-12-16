@@ -45,6 +45,7 @@ import com.example.tripy.domain.model.Trip
 import com.example.tripy.domain.model.TripItem
 import com.example.tripy.ui.components.BackTopBar
 import com.example.tripy.ui.components.FlagImage
+import com.example.tripy.ui.places.PlacesRoute
 import com.example.tripy.ui.theme.TripyTheme
 import com.example.tripy.ui.theme.tripyColors
 import com.example.tripy.ui.trips.TripDates
@@ -65,6 +66,7 @@ fun TripJournalRoute(onBack: () -> Unit, viewModel: TripJournalViewModel = hiltV
         onErrorShown = viewModel::onErrorShown,
         onTabSelect = viewModel::onTabSelect,
         onAddEntry = viewModel::onAddEntry,
+        placesContent = { PlacesRoute() },
     )
     uiState.form?.let { form ->
         NewEntrySheet(
@@ -86,6 +88,7 @@ fun TripJournalScreen(
     onErrorShown: () -> Unit,
     onTabSelect: (JournalTab) -> Unit,
     onAddEntry: () -> Unit,
+    placesContent: @Composable () -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(uiState.error) {
@@ -107,7 +110,8 @@ fun TripJournalScreen(
             if (!uiState.loading) {
                 when (uiState.tab) {
                     JournalTab.JOURNAL -> EntryList(uiState.entries)
-                    JournalTab.PLACES -> Hint("Les lieux du voyage arrivent bientôt.", Modifier.padding(20.dp))
+                    // Onglet Lieux : carte + liste, avec son propre ViewModel (voir ui/places).
+                    JournalTab.PLACES -> placesContent()
                 }
             }
         }

@@ -33,6 +33,8 @@ android {
             "RESTCOUNTRIES_API_KEY",
             "\"${localProperties.getProperty("RESTCOUNTRIES_API_KEY", "")}\"",
         )
+        // Clé Google Maps (local.properties, jamais commitée), injectée dans le manifeste. Vide : carte grise.
+        manifestPlaceholders["MAPS_API_KEY"] = localProperties.getProperty("MAPS_API_KEY", "")
     }
 
     buildTypes {
@@ -48,8 +50,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
@@ -77,7 +79,7 @@ tasks.register<JacocoReport>("jacocoTestReport") {
         "**/*_GeneratedInjector*", "**/*_HiltComponents*", "**/*_ComponentTreeDeps*",
         "**/Dagger*", "hilt_aggregated_deps/**", "dagger/**", "**/*_Impl*",
         // UI Compose et configuration
-        "**/*Screen*", "**/ComposableSingletons*", "**/MainActivity*", "**/TripyApp*",
+        "**/*Screen*", "**/*Sheet*", "**/ComposableSingletons*", "**/MainActivity*", "**/TripyApp*",
         "com/example/tripy/ui/components/**", "com/example/tripy/ui/theme/**",
         "com/example/tripy/navigation/TripyNavHost*", "com/example/tripy/di/**",
     )
@@ -124,6 +126,9 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp.logging)
+
+    // Carte
+    implementation(libs.maps.compose)
 
     // Images
     implementation(libs.coil.compose)

@@ -12,4 +12,5 @@ interface AuthRepository {
     suspend fun register(username: String, password: String): AuthResult
     suspend fun login(username: String, password: String): AuthResult
     suspend fun logout()
+    suspend fun rename(username: String): AuthResult
 }
