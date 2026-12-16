@@ -32,7 +32,7 @@ import com.example.tripy.ui.journal.TripJournalScreen
 import com.example.tripy.ui.login.LoginRoute
 import com.example.tripy.ui.profile.ProfileRoute
 import com.example.tripy.ui.stats.StatsScreen
-import com.example.tripy.ui.trips.TripsScreen
+import com.example.tripy.ui.trips.TripsRoute
 
 @Composable
 fun TripyNavHost(
@@ -75,7 +75,7 @@ fun TripyNavHost(
                             selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true,
                             onClick = { selectTab(tab) },
                             icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(tab.label) },
+                            label = { Text(tab.label, style = MaterialTheme.typography.labelSmall, maxLines = 1) },
                             // Maquette : onglet actif en couleur de texte, pastille accentSoft.
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = MaterialTheme.colorScheme.onSurface,
@@ -116,7 +116,7 @@ fun TripyNavHost(
                 )
             }
             composable(Destinations.TRIPS) {
-                TripsScreen(
+                TripsRoute(
                     onOpenTrip = { id -> navController.navigate(Destinations.tripJournal(id)) },
                     onOpenProfile = openProfile,
                 )

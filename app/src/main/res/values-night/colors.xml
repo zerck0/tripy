@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fond de l'écran de démarrage en mode sombre (token bg des maquettes) -->
+    <color name="splash_background">#FF0F1A1C</color>
+</resources>

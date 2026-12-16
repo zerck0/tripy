@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -70,8 +71,8 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .imePadding()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.spacedBy(40.dp, alignment = Alignment.CenterVertically),
     ) {
@@ -137,6 +138,15 @@ fun LoginScreen(
             ) {
                 Text("Créer un compte", style = MaterialTheme.typography.labelLarge)
             }
+            Text(
+                "Pour créer un compte, remplis les champs ci-dessus : pseudo de " +
+                    "${CredentialsRules.USERNAME_MIN_LENGTH} à ${CredentialsRules.USERNAME_MAX_LENGTH} caractères, " +
+                    "mot de passe d'au moins ${CredentialsRules.PASSWORD_MIN_LENGTH} caractères.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
