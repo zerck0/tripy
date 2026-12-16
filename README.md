@@ -15,7 +15,7 @@ On y découvre les pays du monde, on tient une liste de pays à visiter, on note
 | Fiche pays | Drapeau, capitale, langues, monnaie, continent, résumé Wikipedia. Marquer le pays visité ou à visiter. | ✅ |
 | Bucket list | Pays à visiter classés par priorité (haute, moyenne, basse), « Marquer comme visité » avec annulation. | ✅ |
 | Mes voyages | Liste des voyages, création d'un voyage, étoile pour mettre jusqu'à 3 voyages en vitrine. | ✅ |
-| Journal du voyage | Onglet Journal : entrées datées, ajout d'une entrée. Onglet Lieux : à venir. | 🚧 |
+| Journal du voyage | Onglet Journal : entrées datées. Onglet Lieux : carte Google Maps (épingles par type, ajout par appui long) et liste filtrable (lieux, restaurants, activités). | ✅ |
 | Statistiques | Pays visités, voyages, pays à visiter, part du monde découverte, répartition par continent. | ✅ |
 | Profil | Pseudo modifiable, XP et grade (calculés, jamais stockés), vitrine des voyages favoris, déconnexion. | ✅ |
 
@@ -33,8 +33,10 @@ Prérequis : **Android Studio** (récent, il fournit le JDK) et un émulateur ou
 3. Ajouter les clés d'API dans le fichier `local.properties` à la racine (créé par Android Studio, **ignoré par Git**) :
    ```properties
    RESTCOUNTRIES_API_KEY=votre_cle
+   MAPS_API_KEY=votre_cle_google_maps
    ```
-   La clé REST Countries s'obtient gratuitement sur [restcountries.com](https://restcountries.com). Sans clé, l'écran Explorer affiche « Clé REST Countries manquante ».
+   - La clé REST Countries s'obtient gratuitement sur [restcountries.com](https://restcountries.com). Sans clé, l'écran Explorer affiche « Clé REST Countries manquante ».
+   - La clé Google Maps se crée dans la [Google Cloud Console](https://console.cloud.google.com/apis/credentials) avec l'API « Maps SDK for Android » activée, restreinte au package `com.example.tripy` et à l'empreinte SHA-1 de la machine. Sans clé, la carte reste grise mais la liste des lieux fonctionne.
 
 Les clés ne sont jamais dans le dépôt : Gradle les lit dans `local.properties` et les injecte dans `BuildConfig` à la compilation.
 
@@ -94,6 +96,7 @@ com.example.tripy
 | Base locale | Room | Cache des pays et données de l'utilisateur, mode hors ligne. |
 | Session | DataStore | Garde l'utilisateur connecté entre deux lancements. |
 | Images | Coil | Chargement et cache des drapeaux. |
+| Carte | Maps Compose (Google Maps) | Carte des lieux en Compose, sans vue XML. |
 | Couverture | **JaCoCo** | Intégré à Android Gradle Plugin (pas cité dans le sujet). |
 
 **API utilisées**
