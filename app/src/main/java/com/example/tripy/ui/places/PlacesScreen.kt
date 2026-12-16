@@ -32,17 +32,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.tripy.domain.model.GeoPoint
 import com.example.tripy.domain.model.Place
 import com.example.tripy.domain.model.PlaceType
 import com.example.tripy.ui.theme.TripyTheme
 import com.example.tripy.ui.theme.tripyColors
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 
 /** Onglet « Lieux » du Journal du voyage. Le voyage vient de l'argument de navigation tripId. */
 @Composable
@@ -51,7 +62,7 @@ fun PlacesRoute(viewModel: PlacesViewModel = hiltViewModel()) {
     PlacesScreen(
         uiState = uiState,
         onFilterSelect = viewModel::onFilterSelect,
-        onAddPlace = { viewModel.onAddPlace() },
+        onAddPlace = viewModel::onAddPlace,
     )
     uiState.form?.let { form ->
         NewPlaceSheet(
@@ -69,12 +80,20 @@ fun PlacesRoute(viewModel: PlacesViewModel = hiltViewModel()) {
 fun PlacesScreen(
     uiState: PlacesUiState,
     onFilterSelect: (PlaceType?) -> Unit,
-    onAddPlace: () -> Unit,
+    onAddPlace: (GeoPoint?) -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
-        if (!uiState.loading) {
+        if (!uiState.loading) Column(Modifier.fillMaxSize()) {
+            // Carte hors de la liste : sinon le défilement de la liste et les gestes de la carte se gênent.
+            PlacesMap(uiState.places, onLongClick = onAddPlace)
+            Text(
+                "Appui long sur la carte pour ajouter un lieu",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            )
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 item(key = "filters") { PlaceFilters(uiState.filter, onFilterSelect) }
@@ -93,7 +112,7 @@ fun PlacesScreen(
             }
         }
         FloatingActionButton(
-            onClick = onAddPlace,
+            onClick = { onAddPlace(null) },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             shape = MaterialTheme.shapes.large,
@@ -103,6 +122,44 @@ fun PlacesScreen(
         }
     }
 }
+
+/**
+ * Carte Google Maps (Maps Compose) avec une épingle par lieu positionné.
+ * Sans réseau ou sans clé, elle reste grise mais la liste en dessous fonctionne.
+ */
+@Composable
+private fun PlacesMap(places: List<Place>, onLongClick: (GeoPoint) -> Unit) {
+    val positioned = places.filter { it.position != null }
+    // Centrée sur le premier lieu positionné, sinon vue du monde entier.
+    val cameraState = rememberCameraPositionState {
+        position = positioned.firstOrNull()?.position
+            ?.let { CameraPosition.fromLatLngZoom(LatLng(it.latitude, it.longitude), 12f) }
+            ?: CameraPosition.fromLatLngZoom(LatLng(20.0, 0.0), 1f)
+    }
+    GoogleMap(
+        cameraPositionState = cameraState,
+        onMapLongClick = { onLongClick(GeoPoint(it.latitude, it.longitude)) },
+        uiSettings = MapUiSettings(zoomControlsEnabled = false, mapToolbarEnabled = false),
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth()
+            .height(240.dp)
+            .clip(MaterialTheme.shapes.medium),
+    ) {
+        positioned.forEach { place ->
+            val position = place.position ?: return@forEach
+            Marker(
+                state = rememberUpdatedMarkerState(LatLng(position.latitude, position.longitude)),
+                title = place.name,
+                snippet = place.type.label,
+                icon = BitmapDescriptorFactory.defaultMarker(place.type.color().hue()),
+            )
+        }
+    }
+}
+
+/** Teinte (0–360) d'une couleur du thème, pour colorer l'épingle Google Maps. */
+private fun Color.hue(): Float = FloatArray(3).also { android.graphics.Color.colorToHSV(toArgb(), it) }[0]
 
 @Composable
 private fun PlaceFilters(selected: PlaceType?, onSelect: (PlaceType?) -> Unit) {
