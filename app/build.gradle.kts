@@ -33,6 +33,8 @@ android {
             "RESTCOUNTRIES_API_KEY",
             "\"${localProperties.getProperty("RESTCOUNTRIES_API_KEY", "")}\"",
         )
+        // Clé Google Maps (local.properties, jamais commitée), injectée dans le manifeste. Vide : carte grise.
+        manifestPlaceholders["MAPS_API_KEY"] = localProperties.getProperty("MAPS_API_KEY", "")
     }
 
     buildTypes {
@@ -48,8 +50,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
@@ -124,6 +126,9 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp.logging)
+
+    // Carte
+    implementation(libs.maps.compose)
 
     // Images
     implementation(libs.coil.compose)
