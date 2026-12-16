@@ -15,9 +15,9 @@ On y découvre les pays du monde, on tient une liste de pays à visiter, on note
 | Fiche pays | Drapeau, capitale, langues, monnaie, continent, résumé Wikipedia. Marquer le pays visité ou à visiter. | ✅ |
 | Bucket list | Pays à visiter classés par priorité (haute, moyenne, basse), « Marquer comme visité » avec annulation. | ✅ |
 | Mes voyages | Liste des voyages, création d'un voyage, étoile pour mettre jusqu'à 3 voyages en vitrine. | ✅ |
-| Journal du voyage | Entrées datées et lieux du voyage (liste et carte). | 🚧 |
-| Statistiques | Pays visités, part du monde découverte, répartition par continent. | 🚧 |
-| Profil | Pseudo, XP, grade, vitrine des voyages favoris, déconnexion. | 🚧 |
+| Journal du voyage | Onglet Journal : entrées datées, ajout d'une entrée. Onglet Lieux : à venir. | 🚧 |
+| Statistiques | Pays visités, voyages, pays à visiter, part du monde découverte, répartition par continent. | ✅ |
+| Profil | Pseudo modifiable, XP et grade (calculés, jamais stockés), vitrine des voyages favoris, déconnexion. | ✅ |
 
 L'application fonctionne **hors ligne** une fois les pays chargés une première fois. Elle suit le **mode clair ou sombre** du téléphone.
 
