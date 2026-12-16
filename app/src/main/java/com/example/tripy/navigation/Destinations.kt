@@ -4,7 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Luggage
+import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.ui.graphics.vector.ImageVector
 
 object Destinations {
@@ -28,6 +28,6 @@ object Destinations {
 enum class TopLevelTab(val route: String, val label: String, val icon: ImageVector) {
     EXPLORER(Destinations.EXPLORER, "Explorer", Icons.Outlined.Explore),
     BUCKET_LIST(Destinations.BUCKET_LIST, "Bucket list", Icons.Outlined.BookmarkBorder),
-    TRIPS(Destinations.TRIPS, "Mes voyages", Icons.Outlined.Luggage),
+    TRIPS(Destinations.TRIPS, "Mes voyages", Icons.Outlined.WorkOutline),
     STATS(Destinations.STATS, "Statistiques", Icons.Outlined.BarChart),
 }
