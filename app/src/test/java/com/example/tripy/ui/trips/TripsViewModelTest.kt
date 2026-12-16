@@ -5,6 +5,7 @@ import com.example.tripy.domain.model.Country
 import com.example.tripy.domain.model.Trip
 import com.example.tripy.domain.model.TripError
 import com.example.tripy.domain.repository.CountryRepository
+import com.example.tripy.domain.repository.JournalRepository
 import com.example.tripy.domain.repository.CountryStatusRepository
 import com.example.tripy.domain.repository.TripRepository
 import com.example.tripy.domain.usecase.CreateTripUseCase
@@ -42,6 +43,7 @@ class TripsViewModelTest {
 
     private val tripRepository: TripRepository = mock()
     private val countryRepository: CountryRepository = mock()
+    private val journalRepository: JournalRepository = mock()
     private val statusRepository: CountryStatusRepository = mock()
     private val clock = Clock.fixed(Instant.parse("2026-12-15T10:00:00Z"), ZoneOffset.UTC)
     private val today = LocalDate.of(2026, 12, 15)
@@ -56,8 +58,9 @@ class TripsViewModelTest {
         whenever(tripRepository.observeTrips()).thenReturn(flowOf(trips))
         whenever(countryRepository.observeCountries()).thenReturn(flowOf(listOf(japan, italy)))
         whenever(statusRepository.observeMarks()).thenReturn(flowOf(emptyMap()))
+        whenever(journalRepository.observeEntryCounts()).thenReturn(flowOf(emptyMap()))
         return TripsViewModel(
-            ObserveTripsUseCase(tripRepository, countryRepository),
+            ObserveTripsUseCase(tripRepository, countryRepository, journalRepository),
             ObserveCountryItemsUseCase(countryRepository, statusRepository),
             ToggleTripFavoriteUseCase(tripRepository),
             CreateTripUseCase(tripRepository),

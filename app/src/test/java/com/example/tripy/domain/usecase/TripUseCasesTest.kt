@@ -7,6 +7,7 @@ import com.example.tripy.domain.model.TripError
 import com.example.tripy.domain.model.TripItem
 import com.example.tripy.domain.model.TripResult
 import com.example.tripy.domain.repository.CountryRepository
+import com.example.tripy.domain.repository.JournalRepository
 import com.example.tripy.domain.repository.TripRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -26,6 +27,7 @@ class TripUseCasesTest {
 
     private val tripRepository: TripRepository = mock()
     private val countryRepository: CountryRepository = mock()
+    private val journalRepository: JournalRepository = mock()
 
     private val start = LocalDate.of(2025, 10, 3)
     private val end = LocalDate.of(2025, 10, 17)
@@ -36,13 +38,14 @@ class TripUseCasesTest {
         Country(code, name, null, Continent.ASIA, emptyList(), emptyList(), null, null)
 
     @Test
-    fun `chaque voyage est associé à son pays`() = runTest {
+    fun `chaque voyage est associé à son pays et à son nombre d'entrées`() = runTest {
         whenever(tripRepository.observeTrips()).thenReturn(flowOf(listOf(trip(1, code = "JPN"), trip(2, code = "XXX"))))
         whenever(countryRepository.observeCountries()).thenReturn(flowOf(listOf(country("JPN", "Japon"))))
+        whenever(journalRepository.observeEntryCounts()).thenReturn(flowOf(mapOf(1L to 4)))
 
-        val items = ObserveTripsUseCase(tripRepository, countryRepository)().first()
+        val items = ObserveTripsUseCase(tripRepository, countryRepository, journalRepository)().first()
 
-        assertEquals(listOf(TripItem(trip(1), country("JPN", "Japon")), TripItem(trip(2, code = "XXX"), null)), items)
+        assertEquals(listOf(TripItem(trip(1), country("JPN", "Japon"), 4), TripItem(trip(2, code = "XXX"), null, 0)), items)
     }
 
     @Test
